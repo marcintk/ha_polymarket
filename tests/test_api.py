@@ -141,3 +141,48 @@ async def test_json_parse_error_is_counted_as_failure(scripted, caplog):
     assert api.query_count() == 1
     assert api.query_failed() == 1
     assert any("bad json" in m for m in _warnings(caplog))
+
+
+def _messages(caplog, level):
+    return [r.getMessage() for r in caplog.records if r.levelno == level]
+
+
+async def test_debug_logs_exact_messages(scripted, caplog):
+    queue, _ = scripted
+    queue.append(FakeResponse(200, {"a": 1}))
+    api = PolymarketApi()
+
+    with caplog.at_level(logging.DEBUG):
+        await api.async_get_json(URL)
+
+    assert _messages(caplog, logging.DEBUG) == [
+        f"Calling API: '{URL}'...",
+        f"Awaitng API response from {URL}...",
+    ]
+
+
+async def test_non_200_exact_warning_message(scripted, caplog):
+    queue, _ = scripted
+    queue.append(FakeResponse(500, {"error": "x"}))
+    api = PolymarketApi()
+
+    with caplog.at_level(logging.WARNING):
+        await api.async_get_json(URL)
+
+    assert _warnings(caplog) == [
+        f"Received status 500 for {URL}, result={{'error': 'x'}}"
+    ]
+
+
+async def test_failure_exact_message_and_cumulative_count(scripted, caplog):
+    queue, _ = scripted
+    queue.extend([ValueError("boom"), ValueError("bang")])
+    api = PolymarketApi()
+
+    with caplog.at_level(logging.WARNING):
+        await api.async_get_json(URL)
+        await api.async_get_json(URL)
+
+    assert api.query_failed() == 2
+    assert api.query_count() == 2
+    assert _warnings(caplog) == ["API call failed: boom", "API call failed: bang"]
