@@ -1,7 +1,7 @@
 import logging
 import pytest
 
-from ..utils import parse_str, parse_float, parse_float_from_list
+from custom_components.polymarket.utils import parse_str, parse_float, parse_float_from_list
 
 @pytest.mark.parametrize(
     ("attr_type", "attr_name", "attr_value", "required", "expected_type", "expected_value", "expected_message"),

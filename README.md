@@ -1,10 +1,21 @@
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+
 ## Summary
 
 Home Assistant integration to generate top news from [Polymarket](https://polymarket.com/) events and markets.
 
 ## Installation
 
-This can be installed by copying all the files to `<config directory>/custom_components/polymarket/`.
+### HACS (recommended)
+
+1. In Home Assistant, open HACS, click the three-dot menu and select **Custom repositories**.
+2. Add `https://github.com/marcintk/ha_polymarket` with category **Integration**.
+3. Find **Polymarket** in HACS and download it.
+4. Restart Home Assistant.
+
+### Manual
+
+Copy the `custom_components/polymarket` folder from this repository to `<config directory>/custom_components/polymarket/`, then restart Home Assistant.
 
 ## Configuration
 
