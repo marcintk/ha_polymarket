@@ -1,5 +1,7 @@
 [tools]
 python = "3.14"
+node = "26"
+"npm:prettier" = "3.10.1"
 
 [env]
 _.path = ["{{config_root}}/.venv/bin"]
@@ -25,9 +27,13 @@ depends = ["install"]
 run = "python -m pytest --cov"
 
 [tasks.lint]
-description = "ruff check (no auto-fix)"
+description = "ruff check, ruff format check and prettier check of markdown (no writes)"
 depends = ["install"]
-run = "python -m ruff check ."
+run = [
+  "python -m ruff check .",
+  "python -m ruff format --check .",
+  "prettier --check \"**/*.md\"",
+]
 
 [tasks.typecheck]
 description = "mypy on custom_components/polymarket (outside check and ci until production code passes it)"
@@ -35,9 +41,13 @@ depends = ["install"]
 run = "python -m mypy custom_components/polymarket"
 
 [tasks.fix]
-description = "ruff check with auto-fix"
+description = "ruff check with auto-fix, then ruff format"
 depends = ["install"]
-run = "python -m ruff check --fix ."
+run = ["python -m ruff check --fix .", "python -m ruff format ."]
+
+[tasks.format-md]
+description = "prettier for markdown files"
+run = "prettier --write \"**/*.md\""
 
 [tasks.check]
 description = "everything CI runs: lint, then coverage"
@@ -88,6 +98,10 @@ run = '''
 test "$(git branch --show-current)" != main || { echo "Commit on a feature branch, not main." >&2; exit 1; }
 '''
 
+[tasks.lint-staged]
+description = "lint only when a file ruff or prettier checks is staged"
+run = "git diff --cached --quiet -- '*.py' '*.md' 'pyproject.toml' || mise run lint"
+
 [tasks.pre-commit]
 description = "what the pre-commit hook runs"
-run = [{ task = "not-main" }]
+run = [{ task = "not-main" }, { task = "lint-staged" }]

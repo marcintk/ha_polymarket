@@ -2,10 +2,7 @@ import ast
 from pathlib import Path
 
 INIT_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "custom_components"
-    / "polymarket"
-    / "__init__.py"
+    Path(__file__).resolve().parent.parent / "custom_components" / "polymarket" / "__init__.py"
 )
 
 

@@ -19,6 +19,8 @@ EXPECTED_TASKS = [
     "setup",
     "pre-commit",
     "not-main",
+    "format-md",
+    "lint-staged",
 ]
 
 
@@ -53,6 +55,10 @@ def test_mise_toml_defines_expected_tooling(mise):
         assert name in tasks, name
 
     assert "ruff check" in _run_text(tasks["lint"])
+    assert "ruff format --check" in _run_text(tasks["lint"])
+    assert "prettier --check" in _run_text(tasks["lint"])
+    assert "ruff format" in _run_text(tasks["fix"])
+    assert "prettier --write" in _run_text(tasks["format-md"])
     assert "pytest" in _run_text(tasks["coverage"])
     assert "--cov" in _run_text(tasks["coverage"])
     assert "mypy" in _run_text(tasks["typecheck"])
@@ -62,7 +68,7 @@ def test_mise_toml_defines_expected_tooling(mise):
 
     assert _run_tasks(tasks["check"]) == ["lint", "coverage"]
     assert _run_tasks(tasks["ci"]) == ["check"]
-    assert _run_tasks(tasks["pre-commit"]) == ["not-main"]
+    assert _run_tasks(tasks["pre-commit"]) == ["not-main", "lint-staged"]
 
 
 def test_mise_toml_defines_release_tasks(mise):
@@ -93,7 +99,9 @@ def test_mise_toml_defines_release_tasks(mise):
     assert "scripts.mutation.summary" in _run_text(tasks["mutate-summary"])
 
 
-@pytest.mark.parametrize("name", ["test", "coverage", "lint", "typecheck", "fix", "mutate", "mutate-summary"])
+@pytest.mark.parametrize(
+    "name", ["test", "coverage", "lint", "typecheck", "fix", "mutate", "mutate-summary"]
+)
 def test_mise_tasks_depend_on_install(mise, name):
     assert "install" in mise["tasks"][name]["depends"]
 

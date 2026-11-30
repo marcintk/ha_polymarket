@@ -29,27 +29,34 @@ from .const import (
     CONF_SCENE_TAG_SLUG,
     CONF_SCENE_EXCLUDE_TAG_IDS,
     DOMAIN,
-    LOGGER
+    LOGGER,
 )
 from .query import PolyMarketQuery
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
-    vol.Required(CONF_NAME): cv.string,
-    vol.Required(CONF_UNIQUE_ID): cv.string,
-    vol.Optional(CONF_REFRESH, default=5): vol.Coerce(int),
-    vol.Optional(CONF_LIMIT, default=5): vol.Coerce(int),
-    vol.Optional(CONF_SCENES, default=[]): vol.All(
-        cv.ensure_list,
-        [vol.Schema({
-            vol.Required(CONF_SCENE_NAME): cv.string,
-            vol.Optional(CONF_SCENE_TAG_SLUG): cv.string,
-            vol.Optional(CONF_SCENE_EXCLUDE_TAG_IDS, default=[]): vol.All(
-                cv.ensure_list,
-                [cv.string],
-            ),
-        })]
-    ),
-})
+PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+    {
+        vol.Required(CONF_NAME): cv.string,
+        vol.Required(CONF_UNIQUE_ID): cv.string,
+        vol.Optional(CONF_REFRESH, default=5): vol.Coerce(int),
+        vol.Optional(CONF_LIMIT, default=5): vol.Coerce(int),
+        vol.Optional(CONF_SCENES, default=[]): vol.All(
+            cv.ensure_list,
+            [
+                vol.Schema(
+                    {
+                        vol.Required(CONF_SCENE_NAME): cv.string,
+                        vol.Optional(CONF_SCENE_TAG_SLUG): cv.string,
+                        vol.Optional(CONF_SCENE_EXCLUDE_TAG_IDS, default=[]): vol.All(
+                            cv.ensure_list,
+                            [cv.string],
+                        ),
+                    }
+                )
+            ],
+        ),
+    }
+)
+
 
 async def async_setup_platform(
     hass: HomeAssistant,
@@ -62,7 +69,7 @@ async def async_setup_platform(
     LOGGER.debug("Polymarket --sensor-- %s.", entry)
 
     # This gets the data update coordinator from the config entry runtime data as specified in your __init__.py
-    #coordinator: PolyMarketDataUpdateCoordinator = entry.runtime_data.coordinator
+    # coordinator: PolyMarketDataUpdateCoordinator = entry.runtime_data.coordinator
 
     query = PolyMarketQuery(entry)
 
@@ -78,7 +85,9 @@ async def async_setup_platform(
 class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], SensorEntity):
     """Representation of an Polymarket."""
 
-    def __init__(self, coordinator: PolyMarketDataUpdateCoordinator, name: str, unique_id: str) -> None:
+    def __init__(
+        self, coordinator: PolyMarketDataUpdateCoordinator, name: str, unique_id: str
+    ) -> None:
         """Initialize an Polymarket."""
         super().__init__(coordinator)
         self._name: str = name

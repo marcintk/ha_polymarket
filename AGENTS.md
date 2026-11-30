@@ -20,8 +20,8 @@ tag. `mise run package` builds the HACS zip; the release workflow creates a draf
 
 ## Tests
 
-- `tests/` has one test file per module under `custom_components/polymarket`, plus repo-config
-  tests (workflows, mise, git hooks, docs, packaging).
+- `tests/` has one test file per module under `custom_components/polymarket`, plus repo-config tests
+  (workflows, mise, git hooks, docs, packaging).
 - Home Assistant test notes: import `homeassistant` before `voluptuous`; a real `HomeAssistant`
   needs `homeassistant.helpers.frame.async_setup` called first.
 

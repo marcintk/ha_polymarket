@@ -76,14 +76,8 @@ def test_tests_workflow_triggers_on_push_to_main_and_pull_request():
 
 def test_validate_workflow_runs_hassfest_and_hacs():
     data = load(WORKFLOWS_DIR / "validate.yml")
-    assert any(
-        u.startswith("home-assistant/actions/hassfest@") for u in uses_of(data)
-    )
-    hacs = [
-        step
-        for step in steps(data)
-        if step.get("uses", "").startswith("hacs/action@")
-    ]
+    assert any(u.startswith("home-assistant/actions/hassfest@") for u in uses_of(data))
+    hacs = [step for step in steps(data) if step.get("uses", "").startswith("hacs/action@")]
     assert hacs
     assert all(s.get("with", {}).get("category") == "integration" for s in hacs)
     assert all(s["with"].get("ignore") == "brands" for s in hacs)
@@ -127,8 +121,7 @@ def test_mutation_workflow_runs_mise_mutate():
 def test_mutation_workflow_writes_step_summary():
     data = load(WORKFLOWS_DIR / "mutation-testing.yml")
     assert any(
-        "mutate-summary" in step.get("run", "")
-        and "GITHUB_STEP_SUMMARY" in step.get("run", "")
+        "mutate-summary" in step.get("run", "") and "GITHUB_STEP_SUMMARY" in step.get("run", "")
         for step in steps(data)
     )
 
@@ -210,8 +203,10 @@ def test_publish_release_job_permissions():
 
 def test_publish_release_steps_in_order():
     checkout = step_index(
-        lambda s: s.get("uses", "").startswith("actions/checkout@")
-        and s.get("with", {}).get("fetch-depth") == 0
+        lambda s: (
+            s.get("uses", "").startswith("actions/checkout@")
+            and s.get("with", {}).get("fetch-depth") == 0
+        )
     )
     order = [
         checkout,
@@ -220,8 +215,10 @@ def test_publish_release_steps_in_order():
         step_index(run_step("mise run install")),
         step_index(run_step("mise run release")),
         step_index(
-            lambda s: s.get("uses", "").startswith("actions/attest-build-provenance@")
-            and s.get("with", {}).get("subject-path") == "dist/polymarket.zip"
+            lambda s: (
+                s.get("uses", "").startswith("actions/attest-build-provenance@")
+                and s.get("with", {}).get("subject-path") == "dist/polymarket.zip"
+            )
         ),
         step_index(uses_step("sigstore/cosign-installer@")),
         step_index(run_step("mise run release-sign")),
@@ -234,7 +231,9 @@ def test_publish_release_steps_in_order():
 
 
 def test_publish_release_creates_draft_release_with_assets():
-    release = [s for s in publish_steps() if s.get("uses", "").startswith("softprops/action-gh-release@")]
+    release = [
+        s for s in publish_steps() if s.get("uses", "").startswith("softprops/action-gh-release@")
+    ]
     assert release
     with_ = release[0]["with"]
     assert with_["draft"] in (True, "true")

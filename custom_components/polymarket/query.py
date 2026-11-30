@@ -1,4 +1,4 @@
-""" API Query for PolyMarket integration."""
+"""API Query for PolyMarket integration."""
 
 from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
@@ -13,7 +13,9 @@ from .const import (
     CONF_SCENE_TAG_SLUG,
     CONF_SCENE_EXCLUDE_TAG_IDS,
     URL_HEAD,
-    URL_EVENTS)
+    URL_EVENTS,
+)
+
 
 class PolyMarketQueryScene:
     def __init__(self, entry: ConfigEntry):
@@ -31,8 +33,9 @@ class PolyMarketQueryScene:
 
     def _exclude_tag_ids_url(self) -> str:
         if len(self._exclude_tag_ids) > 0:
-            return "&" + "&".join(map(lambda id : f"exclude_tag_id={id}", self._exclude_tag_ids))
+            return "&" + "&".join(map(lambda id: f"exclude_tag_id={id}", self._exclude_tag_ids))
         return ""
+
 
 class PolyMarketQuery:
     def __init__(self, entry: ConfigEntry):
@@ -40,7 +43,9 @@ class PolyMarketQuery:
         self._unique_id: str = entry[CONF_UNIQUE_ID]
         self._refresh_mins: int = entry[CONF_REFRESH]
         self._limit: int = entry[CONF_LIMIT]
-        self._scenes: list[PolyMarketQueryScene] = [PolyMarketQueryScene(scene) for scene in entry[CONF_SCENES]]
+        self._scenes: list[PolyMarketQueryScene] = [
+            PolyMarketQueryScene(scene) for scene in entry[CONF_SCENES]
+        ]
         self._current: int = 0
 
     def name(self) -> str:
@@ -62,4 +67,4 @@ class PolyMarketQuery:
     def _scene_url(self, id: int) -> Tuple[str, str]:
         if id < len(self._scenes):
             return self._scenes[id].api_url()
-        return '', ''
+        return "", ""

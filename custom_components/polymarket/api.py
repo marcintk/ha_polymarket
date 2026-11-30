@@ -1,4 +1,4 @@
-""" API for PolyMarket integration."""
+"""API for PolyMarket integration."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 11_6) AppleWebKit/605.1.15 (KHTML, like "
     "Gecko) Version/15.0 Safari/605.1.15"
 )
+
 
 class PolymarketApi:
     headers: dict = {"User-Agent": USER_AGENT, "Accept": "application/ld+json"}
@@ -46,10 +47,8 @@ class PolymarketApi:
                     return result_json
                 else:
                     LOGGER.warning(
-                        "Received status %d for %s, result=%s",
-                        response.status,
-                        url,
-                        result_json)
+                        "Received status %d for %s, result=%s", response.status, url, result_json
+                    )
         except Exception as e:
             self._session = None
             self._query_failed += 1
