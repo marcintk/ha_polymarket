@@ -36,8 +36,9 @@ def ids(paths):
 
 def test_workflow_files_exist():
     names = ids(WORKFLOW_FILES)
-    assert "tests.yml" in names
-    assert "validate.yml" in names
+    assert "integration-build-and-test.yml" in names
+    assert "hacs-validation.yml" in names
+    assert "hassfest-validation.yml" in names
 
 
 @pytest.mark.parametrize("path", WORKFLOW_FILES, ids=ids(WORKFLOW_FILES))
@@ -53,13 +54,13 @@ def test_workflow_declares_top_level_permissions(path):
 
 
 def test_tests_workflow_runs_mise_ci():
-    data = load(WORKFLOWS_DIR / "tests.yml")
+    data = load(WORKFLOWS_DIR / "integration-build-and-test.yml")
     assert any(u.startswith("jdx/mise-action@") for u in uses_of(data))
     assert any(step.get("run") == "mise run ci" for step in steps(data))
 
 
 def test_tests_workflow_does_not_hardcode_python_313():
-    data = load(WORKFLOWS_DIR / "tests.yml")
+    data = load(WORKFLOWS_DIR / "integration-build-and-test.yml")
     versions = [
         str(step["with"]["python-version"])
         for step in steps(data)
@@ -69,22 +70,32 @@ def test_tests_workflow_does_not_hardcode_python_313():
 
 
 def test_tests_workflow_triggers_on_push_to_main_and_pull_request():
-    on = triggers(load(WORKFLOWS_DIR / "tests.yml"))
+    on = triggers(load(WORKFLOWS_DIR / "integration-build-and-test.yml"))
     assert "pull_request" in on
     assert "main" in (on.get("push") or {}).get("branches", [])
 
 
-def test_validate_workflow_runs_hassfest_and_hacs():
-    data = load(WORKFLOWS_DIR / "validate.yml")
+VALIDATION_WORKFLOWS = ["hacs-validation.yml", "hassfest-validation.yml"]
+
+
+def test_hassfest_workflow_runs_hassfest():
+    data = load(WORKFLOWS_DIR / "hassfest-validation.yml")
     assert any(u.startswith("home-assistant/actions/hassfest@") for u in uses_of(data))
+
+
+def test_hacs_workflow_validates_the_integration_without_brands():
+    data = load(WORKFLOWS_DIR / "hacs-validation.yml")
     hacs = [step for step in steps(data) if step.get("uses", "").startswith("hacs/action@")]
     assert hacs
     assert all(s.get("with", {}).get("category") == "integration" for s in hacs)
     assert all(s["with"].get("ignore") == "brands" for s in hacs)
 
 
-def test_validate_workflow_triggers_on_schedule_and_dispatch():
-    on = triggers(load(WORKFLOWS_DIR / "validate.yml"))
+@pytest.mark.parametrize("name", VALIDATION_WORKFLOWS)
+def test_validation_workflow_triggers_on_main_pull_request_schedule_and_dispatch(name):
+    on = triggers(load(WORKFLOWS_DIR / name))
+    assert on["push"]["branches"] == ["main"]
+    assert "pull_request" in on
     assert "schedule" in on
     assert "workflow_dispatch" in on
 
@@ -161,7 +172,7 @@ def test_scorecard_workflow_uses_scorecard_action():
     assert uses_prefixed(data, "ossf/scorecard-action@")
 
 
-PUBLISH_PATH = WORKFLOWS_DIR / "publish-release.yml"
+PUBLISH_PATH = WORKFLOWS_DIR / "integration-publish-release.yml"
 
 
 def publish_steps():
@@ -248,14 +259,18 @@ def test_publish_release_creates_draft_release_with_assets():
 
 
 def test_required_status_check_job_names_match_ruleset():
-    tests_jobs = load(WORKFLOWS_DIR / "tests.yml")["jobs"]
+    tests_jobs = load(WORKFLOWS_DIR / "integration-build-and-test.yml")["jobs"]
     codeql_jobs = load(WORKFLOWS_DIR / "codeql-analysis.yml")["jobs"]
     assert "build" in tests_jobs
     assert "analyze" in codeql_jobs
     assert "ci" not in tests_jobs
 
 
-INSTALLING_WORKFLOWS = ["tests.yml", "mutation-testing.yml", "publish-release.yml"]
+INSTALLING_WORKFLOWS = [
+    "integration-build-and-test.yml",
+    "mutation-testing.yml",
+    "integration-publish-release.yml",
+]
 SOCKET_ACTION = WORKFLOWS_DIR.parent / "actions" / "socket-firewall" / "action.yml"
 ROOT = WORKFLOWS_DIR.parent.parent
 
@@ -284,7 +299,7 @@ def test_socket_policy_watches_the_requirements_file():
 
 
 def test_tests_workflow_appends_coverage_to_the_job_summary():
-    data = load(WORKFLOWS_DIR / "tests.yml")
+    data = load(WORKFLOWS_DIR / "integration-build-and-test.yml")
     assert any(
         "coverage-summary" in step.get("run", "")
         and "GITHUB_STEP_SUMMARY" in step.get("run", "")
