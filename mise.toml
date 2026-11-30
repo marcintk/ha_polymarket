@@ -1,0 +1,93 @@
+[tools]
+python = "3.14"
+
+[env]
+_.path = ["{{config_root}}/.venv/bin"]
+
+[tasks.install]
+description = "create .venv if missing and install requirements_test_all.txt into it"
+sources = ["requirements_test_all.txt"]
+outputs = ["{{config_root}}/.venv/.installed"]
+run = '''
+test -d .venv || python -m venv .venv
+.venv/bin/pip install -r requirements_test_all.txt
+touch .venv/.installed
+'''
+
+[tasks.test]
+description = "run tests"
+depends = ["install"]
+run = "python -m pytest"
+
+[tasks.coverage]
+description = "run tests with coverage"
+depends = ["install"]
+run = "python -m pytest --cov"
+
+[tasks.lint]
+description = "ruff check (no auto-fix)"
+depends = ["install"]
+run = "python -m ruff check ."
+
+[tasks.typecheck]
+description = "mypy on custom_components/polymarket (outside check and ci until production code passes it)"
+depends = ["install"]
+run = "python -m mypy custom_components/polymarket"
+
+[tasks.fix]
+description = "ruff check with auto-fix"
+depends = ["install"]
+run = "python -m ruff check --fix ."
+
+[tasks.check]
+description = "everything CI runs: lint, then coverage"
+run = [{ task = "lint" }, { task = "coverage" }]
+
+[tasks.ci]
+description = "what the CI workflow runs: check"
+run = [{ task = "check" }]
+
+[tasks.mutate]
+description = "mutation testing with mutmut (slow)"
+depends = ["install"]
+run = "python -m mutmut run"
+
+[tasks.mutate-summary]
+description = "print the last mutation report summary"
+depends = ["install"]
+run = "python -m scripts.mutation.summary"
+
+[tasks.package]
+description = "build dist/polymarket.zip for the HACS release"
+run = "python -m scripts.release.package"
+
+[tasks.release-validate-tag]
+description = "fail unless GITHUB_REF_NAME is a vX.Y.Z tag greater than every earlier release (pre-release tags pass)"
+run = "python -m scripts.release.validate_tag {{env.GITHUB_REF_NAME}}"
+
+[tasks.release]
+description = "what the release workflow runs: check, then package"
+run = [{ task = "check" }, { task = "package" }]
+
+[tasks.release-sign]
+description = "keyless cosign signature of dist/polymarket.zip into dist/polymarket.zip.sigstore.json (needs cosign on PATH)"
+run = "cosign sign-blob --yes --bundle dist/polymarket.zip.sigstore.json dist/polymarket.zip"
+
+[tasks.release-provenance]
+description = "extract the DSSE envelope of the attestation bundle in ATTESTATION_BUNDLE as dist/polymarket.zip.intoto.jsonl, the name OSSF Scorecard looks for"
+run = "jq -ec .dsseEnvelope {{env.ATTESTATION_BUNDLE}} > dist/polymarket.zip.intoto.jsonl"
+
+[tasks.setup]
+description = "install dependencies and enable the repo's git hooks"
+depends = ["install"]
+run = "git config core.hooksPath .githooks"
+
+[tasks.not-main]
+description = "refuse to commit on main"
+run = '''
+test "$(git branch --show-current)" != main || { echo "Commit on a feature branch, not main." >&2; exit 1; }
+'''
+
+[tasks.pre-commit]
+description = "what the pre-commit hook runs"
+run = [{ task = "not-main" }]

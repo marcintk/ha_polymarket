@@ -1,3 +1,5 @@
 {
-  "name": "Home Assistant Polymarket Integration"
+  "name": "Home Assistant Polymarket Integration",
+  "zip_release": true,
+  "filename": "polymarket.zip"
 }
