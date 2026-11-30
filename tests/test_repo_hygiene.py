@@ -40,5 +40,5 @@ def test_security_policy_mentions_tooling(term):
     assert term in SECURITY.read_text()
 
 
-def test_security_policy_does_not_mention_socket():
-    assert "socket" not in SECURITY.read_text().lower()
+def test_security_policy_mentions_socket_policy_file():
+    assert "socket.yml" in SECURITY.read_text()

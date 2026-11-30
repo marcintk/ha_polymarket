@@ -1,4 +1,14 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+# Polymarket
+
+[![hacs_badge][hacs-shield]][hacs] [![GitHub Release][releases-shield]][releases]
+[![License][license-shield]][license] [![Downloads][downloads-shield]][releases]
+[![Issues][issues-shield]][issues] [![PRs][prs-shield]][prs]
+[![Last Commit][last-commit-shield]][commits]
+
+[![Tests][ci-shield]][ci] [![Coverage][coverage-shield]][ci] [![CodeQL][codeql-shield]][codeql]
+[![OpenSSF][scorecard-shield]][scorecard] [![Socket.dev][socket-shield]][socket]
+
+Bug or feature request? [Open an issue][new-issue].
 
 ## Summary
 
@@ -90,3 +100,33 @@ The entity can be displayed, for example, with use of
 [button card](https://github.com/custom-cards/button-card) i.e.:
 
 ![Example of the integration display](example.png)
+
+<!-- Reference links -->
+
+[ci]: https://github.com/marcintk/ha_polymarket/actions/workflows/tests.yml
+[ci-shield]:
+  https://img.shields.io/github/actions/workflow/status/marcintk/ha_polymarket/tests.yml?branch=main&label=Tests
+[codeql]: https://github.com/marcintk/ha_polymarket/security/code-scanning
+[codeql-shield]:
+  https://img.shields.io/github/actions/workflow/status/marcintk/ha_polymarket/codeql-analysis.yml?branch=main&label=CodeQL
+[commits]: https://github.com/marcintk/ha_polymarket/commits/main
+[coverage-shield]: https://img.shields.io/badge/coverage-100%25-brightgreen
+[downloads-shield]:
+  https://img.shields.io/github/downloads/marcintk/ha_polymarket/latest/polymarket.zip?label=downloads
+[hacs]: https://hacs.xyz
+[hacs-shield]: https://img.shields.io/badge/HACS-Custom-orange.svg
+[issues]: https://github.com/marcintk/ha_polymarket/issues
+[issues-shield]: https://img.shields.io/github/issues/marcintk/ha_polymarket
+[last-commit-shield]: https://img.shields.io/github/last-commit/marcintk/ha_polymarket
+[license]: https://github.com/marcintk/ha_polymarket/blob/main/LICENSE
+[license-shield]: https://img.shields.io/github/license/marcintk/ha_polymarket.svg
+[new-issue]: https://github.com/marcintk/ha_polymarket/issues/new
+[prs]: https://github.com/marcintk/ha_polymarket/pulls
+[prs-shield]: https://img.shields.io/github/issues-pr/marcintk/ha_polymarket
+[releases]: https://github.com/marcintk/ha_polymarket/releases
+[releases-shield]: https://img.shields.io/github/release/marcintk/ha_polymarket.svg
+[scorecard]: https://securityscorecards.dev/viewer/?uri=github.com/marcintk/ha_polymarket
+[scorecard-shield]:
+  https://img.shields.io/ossf-scorecard/github.com/marcintk/ha_polymarket?label=OpenSSF&style=flat
+[socket]: https://github.com/marcintk/ha_polymarket/blob/main/socket.yml
+[socket-shield]: https://img.shields.io/badge/Socket.dev-Firewall%20%2B%20Scanning-fb3387.svg

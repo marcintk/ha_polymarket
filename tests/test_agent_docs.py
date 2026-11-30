@@ -41,6 +41,6 @@ def test_agents_has_no_known_debt_section(agents_text):
     assert "Known debt" not in agents_text
 
 
-def test_claude_points_at_agents():
-    assert CLAUDE.is_file()
-    assert "AGENTS.md" in CLAUDE.read_text(encoding="utf-8")
+def test_claude_is_a_symlink_to_agents():
+    assert CLAUDE.is_symlink()
+    assert CLAUDE.resolve() == AGENTS.resolve()
