@@ -1,7 +1,9 @@
+# Agent and tool workspaces
 .claude/*
 !.claude/agents/
 .mcp.json
 
+# Build, test and dependency output
 .coverage
 coverage/
 dist/
@@ -12,6 +14,7 @@ mutants/
 __pycache__
 .venv/
 
+# Editor and shell files that land in the working tree
 .bash_profile
 .bashrc
 .gitconfig
@@ -23,6 +26,8 @@ __pycache__
 .zprofile
 .zshrc
 
+# Local planning notes, not for the repo
 docs/updates/
 
+# Secrets
 .env
