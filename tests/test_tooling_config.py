@@ -59,7 +59,7 @@ def test_ruff_lint_is_configured():
 
     assert isinstance(lint["select"], list)
     assert lint["select"]
-    assert "custom_components/polymarket/*" in lint["per-file-ignores"]
+    assert "per-file-ignores" not in lint
 
 
 def test_mutmut_runs_only_module_tests():

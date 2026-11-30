@@ -4,12 +4,12 @@
 
 This repo runs several automated checks against every push and pull request:
 
-- **[CodeQL](https://github.com/marcintk/ha_polymarket/security/code-scanning)** — static analysis of
-  the Python source.
+- **[CodeQL](https://github.com/marcintk/ha_polymarket/security/code-scanning)** — static analysis
+  of the Python source.
 - **[OSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/marcintk/ha_polymarket)**
   — scores the repo's supply-chain hygiene (branch protection, action pinning, CI hardening).
-- **[Dependabot](https://github.com/marcintk/ha_polymarket/security/dependabot)** — weekly update PRs
-  for vulnerable pip and GitHub Actions dependencies.
+- **[Dependabot](https://github.com/marcintk/ha_polymarket/security/dependabot)** — weekly update
+  PRs for vulnerable pip and GitHub Actions dependencies.
 - **Mutation testing** — a weekly scheduled workflow runs mutation tests against the integration to
   check that the test suite actually catches regressions.
 

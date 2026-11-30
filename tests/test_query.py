@@ -54,7 +54,9 @@ def test_api_url_without_update_next_does_not_rotate() -> None:
 
 
 def test_api_url_update_next_rotates_and_wraps() -> None:
-    query = PolyMarketQuery(_entry([_scene("a"), _scene("b", tag_slug="x"), _scene("c", exclude=["9"])]))
+    query = PolyMarketQuery(
+        _entry([_scene("a"), _scene("b", tag_slug="x"), _scene("c", exclude=["9"])])
+    )
 
     assert query.api_url(True) == ("a", BASE)
     assert query.api_url(True) == ("b", BASE + "&tag_slug=x")

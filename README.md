@@ -2,7 +2,8 @@
 
 ## Summary
 
-Home Assistant integration to generate top news from [Polymarket](https://polymarket.com/) events and markets.
+Home Assistant integration to generate top news from [Polymarket](https://polymarket.com/) events
+and markets.
 
 ## Installation
 
@@ -15,7 +16,8 @@ Home Assistant integration to generate top news from [Polymarket](https://polyma
 
 ### Manual
 
-Copy the `custom_components/polymarket` folder from this repository to `<config directory>/custom_components/polymarket/`, then restart Home Assistant.
+Copy the `custom_components/polymarket` folder from this repository to
+`<config directory>/custom_components/polymarket/`, then restart Home Assistant.
 
 ## Configuration
 
@@ -41,7 +43,8 @@ sensor:
           - 972 # "slug": "tweets-markets"
 ```
 
-The above will generate an entity with the id `sensor.polymarket_news` with top 5 news for the active scene. Each scene is selected, one by one, and is visible between refreshes (1min).
+The above will generate an entity with the id `sensor.polymarket_news` with top 5 news for the
+active scene. Each scene is selected, one by one, and is visible between refreshes (1min).
 
 ```
 # Example of sensor attributes:
@@ -80,8 +83,10 @@ Events:
         updatedAt: '2025-12-23T01:18:45.160663Z'
   - ...
 ```
+
 ## Display
 
-The entity can be displayed, for example, with use of [button card](https://github.com/custom-cards/button-card) i.e.: 
+The entity can be displayed, for example, with use of
+[button card](https://github.com/custom-cards/button-card) i.e.:
 
 ![Example of the integration display](example.png)

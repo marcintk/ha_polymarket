@@ -14,16 +14,18 @@ def test_readme_documents_hacs_installation():
 
     parts = text.split("\n## Installation", 1)
     if len(parts) == 1 and text.startswith("## Installation"):
-        parts = ["", text[len("## Installation"):]]
+        parts = ["", text[len("## Installation") :]]
     assert len(parts) == 2, "README has no '## Installation' section"
     section = parts[1].split("\n## ", 1)[0]
     lowered = section.lower()
 
     assert "hacs" in lowered, "Installation section does not mention HACS"
-    assert "custom repositories" in lowered, "Installation section does not mention 'Custom repositories'"
-    assert (
-        "https://github.com/marcintk/ha_polymarket" in section
-    ), "Installation section does not include the repository URL"
-    assert (
-        "custom_components/polymarket" in section
-    ), "Installation section does not mention manual fallback path custom_components/polymarket"
+    assert "custom repositories" in lowered, (
+        "Installation section does not mention 'Custom repositories'"
+    )
+    assert "https://github.com/marcintk/ha_polymarket" in section, (
+        "Installation section does not include the repository URL"
+    )
+    assert "custom_components/polymarket" in section, (
+        "Installation section does not mention manual fallback path custom_components/polymarket"
+    )

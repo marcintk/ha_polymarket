@@ -1,4 +1,4 @@
-""" Coordinator for PolyMarket integration."""
+"""Coordinator for PolyMarket integration."""
 
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from .api import PolymarketApi
 from .const import LOGGER
 from .query import PolyMarketQuery
-from .utils import parse_str, parse_float, parse_float_from_list
+from .utils import parse_str, parse_float, parse_float_from_list, parse_value
+
 
 @dataclass
 class EventsData:
@@ -24,6 +25,7 @@ class EventsData:
     def append(self, event: EventData) -> None:
         return self.events.append(event)
 
+
 @dataclass
 class EventData:
     active: bool
@@ -36,6 +38,7 @@ class EventData:
     ends_at: str
     updated_at: str
     markets: list[MarketData] = field(default_factory=list)
+
 
 @dataclass
 class MarketData:
@@ -86,47 +89,56 @@ class PolyMarketDataUpdateCoordinator(DataUpdateCoordinator[EventsData]):
             scene=scene,
             query_count=self._api.query_count(),
             query_failed=self._api.query_failed(),
-            query_url=url, 
-            timestamp=datetime.now())
+            query_url=url,
+            timestamp=datetime.now(),
+        )
 
         for json_event in json_events:
             active = bool(json_event["active"])
-            endsAt = parse_str(json_event, "endDate", default=None)
+            endsAt = parse_value(json_event, "endDate", default=None)
 
             if active and endsAt is not None:
                 title = json_event["title"]
-                markets = [self._update_market_data(item) for item in json_event["markets"]]
-                markets = sorted(filter(lambda m: m is not None and m.volume_24hr>0, markets), key=lambda entry: entry.win_price, reverse=True)
+                all_markets = [self._update_market_data(item) for item in json_event["markets"]]
+                markets = sorted(
+                    (m for m in all_markets if m is not None and m.volume_24hr > 0),
+                    key=lambda entry: entry.win_price,
+                    reverse=True,
+                )
 
-                data.append(EventData(
-                    active=active,
-                    closed=bool(json_event["closed"]),
-                    title=title,
-                    icon=json_event["icon"],
-                    volume=parse_float(json_event, "volume", root=title),
-                    volume_24hr=parse_float(json_event, "volume24hr", root=title),
-                    liquidity=parse_float(json_event, "liquidity", root=title),
-                    ends_at=endsAt,
-                    updated_at=json_event["updatedAt"],
-                    markets=markets))
+                data.append(
+                    EventData(
+                        active=active,
+                        closed=bool(json_event["closed"]),
+                        title=title,
+                        icon=json_event["icon"],
+                        volume=parse_float(json_event, "volume", root=title),
+                        volume_24hr=parse_float(json_event, "volume24hr", root=title),
+                        liquidity=parse_float(json_event, "liquidity", root=title),
+                        ends_at=endsAt,
+                        updated_at=json_event["updatedAt"],
+                        markets=markets,
+                    )
+                )
 
         return data
 
-    def _update_market_data(self, json_market: dict) -> MarketData:
+    def _update_market_data(self, json_market: dict) -> MarketData | None:
         active = bool(json_market["active"])
 
         if active:
             title = parse_str(json_market, "groupItemTitle")
 
             return MarketData(
-                active=active, 
-                closed=bool(json_market["closed"]), 
+                active=active,
+                closed=bool(json_market["closed"]),
                 title=title,
                 icon=json_market.get("icon", ""),
-                volume=parse_float(json_market, "volume"), 
-                volume_24hr=parse_float(json_market, "volume24hr", root=title), 
-                liquidity=parse_float(json_market, "liquidityNum", root=title), 
-                win_price=parse_float_from_list(json_market, "outcomePrices", root=title) * 100, 
-                updated_at=json_market["updatedAt"])
+                volume=parse_float(json_market, "volume"),
+                volume_24hr=parse_float(json_market, "volume24hr", root=title),
+                liquidity=parse_float(json_market, "liquidityNum", root=title),
+                win_price=parse_float_from_list(json_market, "outcomePrices", root=title) * 100,
+                updated_at=json_market["updatedAt"],
+            )
 
         return None

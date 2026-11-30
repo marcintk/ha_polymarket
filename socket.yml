@@ -1,0 +1,14 @@
+version: 2
+
+triggerPaths:
+  - "requirements_test_all.txt"
+
+issueRules:
+  malware: true
+  telemetry: false
+
+githubApp:
+  enabled: true
+  dependencyOverviewEnabled: true
+  pullRequestAlertsEnabled: true
+  projectReportsEnabled: true

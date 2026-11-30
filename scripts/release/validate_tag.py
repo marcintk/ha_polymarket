@@ -6,7 +6,9 @@ from pathlib import Path
 
 RELEASE_TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 PRE_RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+-")
-MANIFEST = Path(__file__).resolve().parents[2] / "custom_components" / "polymarket" / "manifest.json"
+MANIFEST = (
+    Path(__file__).resolve().parents[2] / "custom_components" / "polymarket" / "manifest.json"
+)
 
 
 def parse_release_tag(tag):
