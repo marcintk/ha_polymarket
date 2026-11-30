@@ -20,6 +20,7 @@ EXPECTED_TASKS = [
     "pre-commit",
     "not-main",
     "format-md",
+    "coverage-summary",
     "lint-staged",
 ]
 
@@ -58,6 +59,7 @@ def test_mise_toml_defines_expected_tooling(mise):
     assert "ruff format --check" in _run_text(tasks["lint"])
     assert "prettier --check" in _run_text(tasks["lint"])
     assert "ruff format" in _run_text(tasks["fix"])
+    assert "coverage report --format=markdown" in _run_text(tasks["coverage-summary"])
     assert "prettier --write" in _run_text(tasks["format-md"])
     assert "pytest" in _run_text(tasks["coverage"])
     assert "--cov" in _run_text(tasks["coverage"])
@@ -80,6 +82,7 @@ def test_mise_toml_defines_release_tasks(mise):
         "release-sign",
         "release-provenance",
         "mutate-summary",
+        "mutate-report-failure",
     ]:
         assert name in tasks, name
         assert tasks[name].get("description", "").strip(), name
@@ -97,6 +100,7 @@ def test_mise_toml_defines_release_tasks(mise):
     assert "ATTESTATION_BUNDLE" in provenance
     assert "dist/polymarket.zip.intoto.jsonl" in provenance
     assert "scripts.mutation.summary" in _run_text(tasks["mutate-summary"])
+    assert "scripts.mutation.report_failure" in _run_text(tasks["mutate-report-failure"])
 
 
 @pytest.mark.parametrize(

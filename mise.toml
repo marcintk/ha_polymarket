@@ -26,6 +26,10 @@ description = "run tests with coverage"
 depends = ["install"]
 run = "python -m pytest --cov"
 
+[tasks.coverage-summary]
+description = "print the last coverage run as a markdown table (CI appends it to the job summary)"
+run = "python -m coverage report --format=markdown --fail-under=0"
+
 [tasks.lint]
 description = "ruff check, ruff format check and prettier check of markdown (no writes)"
 depends = ["install"]
@@ -66,6 +70,10 @@ run = "python -m mutmut run"
 description = "print the last mutation report summary"
 depends = ["install"]
 run = "python -m scripts.mutation.summary"
+
+[tasks.mutate-report-failure]
+description = "CI only: open or update the issue for a failed weekly mutation run (needs gh and the Actions environment)"
+run = "python -m scripts.mutation.report_failure"
 
 [tasks.package]
 description = "build dist/polymarket.zip for the HACS release"

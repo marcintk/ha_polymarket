@@ -134,7 +134,8 @@ def test_mutation_workflow_uploads_report_artifact():
 def test_mutation_workflow_opens_issue_on_failure():
     data = load(WORKFLOWS_DIR / "mutation-testing.yml")
     assert any(
-        "failure()" in str(step.get("if", "")) and "gh issue" in step.get("run", "")
+        "failure()" in str(step.get("if", ""))
+        and step.get("run") == "mise run mutate-report-failure"
         for step in steps(data)
     )
 
@@ -212,7 +213,7 @@ def test_publish_release_steps_in_order():
         checkout,
         step_index(uses_step("jdx/mise-action@")),
         step_index(run_step("mise run release-validate-tag")),
-        step_index(run_step("mise run install")),
+        step_index(uses_step("./.github/actions/socket-firewall")),
         step_index(run_step("mise run release")),
         step_index(
             lambda s: (
@@ -252,3 +253,41 @@ def test_required_status_check_job_names_match_ruleset():
     assert "build" in tests_jobs
     assert "analyze" in codeql_jobs
     assert "ci" not in tests_jobs
+
+
+INSTALLING_WORKFLOWS = ["tests.yml", "mutation-testing.yml", "publish-release.yml"]
+SOCKET_ACTION = WORKFLOWS_DIR.parent / "actions" / "socket-firewall" / "action.yml"
+ROOT = WORKFLOWS_DIR.parent.parent
+
+
+@pytest.mark.parametrize("name", INSTALLING_WORKFLOWS)
+def test_dependencies_install_through_socket_firewall(name):
+    data = load(WORKFLOWS_DIR / name)
+    assert "./.github/actions/socket-firewall" in uses_of(data)
+    assert not any(step.get("run") == "mise run install" for step in steps(data))
+
+
+def test_socket_firewall_action_installs_requirements_through_sfw():
+    action = load(SOCKET_ACTION)
+    uses = [step["uses"] for step in action["runs"]["steps"] if "uses" in step]
+    assert all(PINNED_USES.match(u) for u in uses)
+    assert any(u.startswith("SocketDev/action@") for u in uses)
+    script = "\n".join(step.get("run", "") for step in action["runs"]["steps"])
+    assert "sfw pip install -r requirements_test_all.txt" in script
+    assert ".venv/.installed" in script
+
+
+def test_socket_policy_watches_the_requirements_file():
+    policy = load(ROOT / "socket.yml")
+    assert policy["triggerPaths"] == ["requirements_test_all.txt"]
+    assert policy["issueRules"]["malware"] is True
+
+
+def test_tests_workflow_appends_coverage_to_the_job_summary():
+    data = load(WORKFLOWS_DIR / "tests.yml")
+    assert any(
+        "coverage-summary" in step.get("run", "")
+        and "GITHUB_STEP_SUMMARY" in step.get("run", "")
+        and "always()" in str(step.get("if", ""))
+        for step in steps(data)
+    )

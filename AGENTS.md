@@ -18,6 +18,9 @@ Git hooks (`.githooks/`): `pre-commit` refuses commits on `main` and lints stage
 Mutation testing: `mise run mutate` runs mutmut over `custom_components/polymarket` (slow; runs
 weekly in CI). `mise run mutate-summary` prints the last report summary.
 
+CI installs dependencies through Socket Firewall (`.github/actions/socket-firewall`, policy in
+`socket.yml`) and appends the coverage table to the job summary.
+
 Release: a tag `v*.*.*` must equal the version in `manifest.json` and be greater than the previous
 tag. `mise run package` builds the HACS zip; the release workflow creates a draft release.
 
