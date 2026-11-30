@@ -55,7 +55,12 @@ def test_score_is_none_when_nothing_valid():
 
 def test_render_exact_table():
     counts_by_file = {
-        "custom_components/polymarket/utils.py": {"killed": 3, "timeout": 1, "survived": 1, "no tests": 0},
+        "custom_components/polymarket/utils.py": {
+            "killed": 3,
+            "timeout": 1,
+            "survived": 1,
+            "no tests": 0,
+        },
         "custom_components/polymarket/api.py": {"killed": 1, "survived": 1, "no tests": 1},
     }
     expected = "\n".join(

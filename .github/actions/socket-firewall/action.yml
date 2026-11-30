@@ -1,0 +1,17 @@
+name: "Socket Firewall pip install"
+description: >
+  Installs requirements_test_all.txt into .venv through Socket Firewall (free edition, no API key)
+  so a malicious or typosquat package can't install even between Dependabot's weekly runs.
+
+runs:
+  using: "composite"
+  steps:
+    - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+      with:
+        mode: firewall-free
+
+    - shell: bash
+      run: |
+        python -m venv .venv
+        PATH="$PWD/.venv/bin:$PATH" sfw pip install -r requirements_test_all.txt
+        touch .venv/.installed

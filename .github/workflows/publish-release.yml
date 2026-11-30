@@ -26,7 +26,7 @@ jobs:
 
       - run: mise run release-validate-tag
 
-      - run: mise run install
+      - uses: ./.github/actions/socket-firewall
 
       - run: mise run release
 

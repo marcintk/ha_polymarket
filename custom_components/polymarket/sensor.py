@@ -6,18 +6,16 @@ import voluptuous as vol
 
 # Import the device class from the component that you want to support
 
-from datetime import datetime
 from homeassistant.components.sensor import SensorEntity, PLATFORM_SCHEMA
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ATTRIBUTION
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.typing import DiscoveryInfoType
+from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from typing import Any, Final
+from typing import Any
 
-from .coordinator import PolyMarketDataUpdateCoordinator, EventsData, EventData, MarketData
+from .coordinator import PolyMarketDataUpdateCoordinator, EventsData
 from .const import (
     ATTRIBUTION,
     CONF_NAME,
@@ -29,31 +27,38 @@ from .const import (
     CONF_SCENE_TAG_SLUG,
     CONF_SCENE_EXCLUDE_TAG_IDS,
     DOMAIN,
-    LOGGER
+    LOGGER,
 )
 from .query import PolyMarketQuery
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
-    vol.Required(CONF_NAME): cv.string,
-    vol.Required(CONF_UNIQUE_ID): cv.string,
-    vol.Optional(CONF_REFRESH, default=5): vol.Coerce(int),
-    vol.Optional(CONF_LIMIT, default=5): vol.Coerce(int),
-    vol.Optional(CONF_SCENES, default=[]): vol.All(
-        cv.ensure_list,
-        [vol.Schema({
-            vol.Required(CONF_SCENE_NAME): cv.string,
-            vol.Optional(CONF_SCENE_TAG_SLUG): cv.string,
-            vol.Optional(CONF_SCENE_EXCLUDE_TAG_IDS, default=[]): vol.All(
-                cv.ensure_list,
-                [cv.string],
-            ),
-        })]
-    ),
-})
+PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+    {
+        vol.Required(CONF_NAME): cv.string,
+        vol.Required(CONF_UNIQUE_ID): cv.string,
+        vol.Optional(CONF_REFRESH, default=5): vol.Coerce(int),
+        vol.Optional(CONF_LIMIT, default=5): vol.Coerce(int),
+        vol.Optional(CONF_SCENES, default=[]): vol.All(
+            cv.ensure_list,
+            [
+                vol.Schema(
+                    {
+                        vol.Required(CONF_SCENE_NAME): cv.string,
+                        vol.Optional(CONF_SCENE_TAG_SLUG): cv.string,
+                        vol.Optional(CONF_SCENE_EXCLUDE_TAG_IDS, default=[]): vol.All(
+                            cv.ensure_list,
+                            [cv.string],
+                        ),
+                    }
+                )
+            ],
+        ),
+    }
+)
+
 
 async def async_setup_platform(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: ConfigType,
     async_add_entities: AddEntitiesCallback,
     discovery_info: DiscoveryInfoType | None = None,
 ):
@@ -62,7 +67,7 @@ async def async_setup_platform(
     LOGGER.debug("Polymarket --sensor-- %s.", entry)
 
     # This gets the data update coordinator from the config entry runtime data as specified in your __init__.py
-    #coordinator: PolyMarketDataUpdateCoordinator = entry.runtime_data.coordinator
+    # coordinator: PolyMarketDataUpdateCoordinator = entry.runtime_data.coordinator
 
     query = PolyMarketQuery(entry)
 
@@ -78,7 +83,9 @@ async def async_setup_platform(
 class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], SensorEntity):
     """Representation of an Polymarket."""
 
-    def __init__(self, coordinator: PolyMarketDataUpdateCoordinator, name: str, unique_id: str) -> None:
+    def __init__(
+        self, coordinator: PolyMarketDataUpdateCoordinator, name: str, unique_id: str
+    ) -> None:
         """Initialize an Polymarket."""
         super().__init__(coordinator)
         self._name: str = name
@@ -100,7 +107,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
         data: EventsData = self.coordinator.data
 
-        attrs = {}
+        attrs: dict[str, Any] = {}
         attrs[ATTR_ATTRIBUTION] = ATTRIBUTION
         attrs["domain"] = DOMAIN
         attrs["scene"] = data.scene
@@ -111,7 +118,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
         events = []
         for event in data.events:
-            event_attrs = {}
+            event_attrs: dict[str, Any] = {}
             event_attrs["active"] = event.active
             event_attrs["closed"] = event.closed
             event_attrs["title"] = event.title
@@ -124,7 +131,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
             markets = []
             for market in event.markets:
-                market_attrs = {}
+                market_attrs: dict[str, Any] = {}
                 market_attrs["active"] = market.active
                 market_attrs["closed"] = market.closed
                 market_attrs["title"] = market.title

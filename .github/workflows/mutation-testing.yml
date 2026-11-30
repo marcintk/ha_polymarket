@@ -29,7 +29,7 @@ jobs:
         with:
           version: 2026.11.14
 
-      - run: mise run install
+      - uses: ./.github/actions/socket-firewall
 
       - run: mise run mutate
 
@@ -48,12 +48,4 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          title="Mutation testing failed"
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body "Failed again: $url"
-          else
-            gh issue create --title "$title" --body "Weekly mutation run failed: $url"
-          fi
+        run: mise run mutate-report-failure

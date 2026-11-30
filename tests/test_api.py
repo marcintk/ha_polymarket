@@ -110,9 +110,7 @@ async def test_non_200_logs_warning_and_returns_none(scripted, caplog):
     assert "nope" in messages[0]
 
 
-async def test_exception_returns_none_counts_failure_and_resets_session(
-    scripted, caplog
-):
+async def test_exception_returns_none_counts_failure_and_resets_session(scripted, caplog):
     queue, instances = scripted
     queue.extend([ValueError("boom"), FakeResponse(200, {"ok": True})])
     api = PolymarketApi()
@@ -169,9 +167,7 @@ async def test_non_200_exact_warning_message(scripted, caplog):
     with caplog.at_level(logging.WARNING):
         await api.async_get_json(URL)
 
-    assert _warnings(caplog) == [
-        f"Received status 500 for {URL}, result={{'error': 'x'}}"
-    ]
+    assert _warnings(caplog) == [f"Received status 500 for {URL}, result={{'error': 'x'}}"]
 
 
 async def test_failure_exact_message_and_cumulative_count(scripted, caplog):

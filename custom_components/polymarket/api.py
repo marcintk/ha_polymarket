@@ -1,10 +1,11 @@
-""" API for PolyMarket integration."""
+"""API for PolyMarket integration."""
 
 from __future__ import annotations
 
 import aiohttp
 
 from http import HTTPStatus
+from typing import Any
 
 from .const import LOGGER
 
@@ -13,13 +14,14 @@ USER_AGENT = (
     "Gecko) Version/15.0 Safari/605.1.15"
 )
 
+
 class PolymarketApi:
     headers: dict = {"User-Agent": USER_AGENT, "Accept": "application/ld+json"}
 
     def __init__(self) -> None:
         self._query_count: int = 0
         self._query_failed: int = 0
-        self._session = None
+        self._session: aiohttp.ClientSession | None = None
 
     def query_count(self) -> int:
         return self._query_count
@@ -27,15 +29,15 @@ class PolymarketApi:
     def query_failed(self) -> int:
         return self._query_failed
 
-    async def async_get_json(self, url: str) -> dict:
+    async def async_get_json(self, url: str) -> Any:
         """Get and Fetch the JSON data."""
         LOGGER.debug("Calling API: '%s'...", url)
 
         try:
             self._query_count += 1
 
-            if self._session == None:
-                self._session: ClientSession = aiohttp.ClientSession()
+            if self._session is None:
+                self._session = aiohttp.ClientSession()
 
             async with self._session.get(url, headers=self.headers) as response:
                 LOGGER.debug("Awaitng API response from %s...", url)
@@ -46,10 +48,8 @@ class PolymarketApi:
                     return result_json
                 else:
                     LOGGER.warning(
-                        "Received status %d for %s, result=%s",
-                        response.status,
-                        url,
-                        result_json)
+                        "Received status %d for %s, result=%s", response.status, url, result_json
+                    )
         except Exception as e:
             self._session = None
             self._query_failed += 1

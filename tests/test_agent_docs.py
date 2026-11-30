@@ -37,10 +37,8 @@ def test_agents_tasks_exist_in_mise(agents_text):
     assert referenced <= set(defined)
 
 
-def test_agents_states_production_debt(agents_text):
-    assert "custom_components/polymarket" in agents_text
-    assert "typecheck" in agents_text
-    assert "per-file" in agents_text
+def test_agents_has_no_known_debt_section(agents_text):
+    assert "Known debt" not in agents_text
 
 
 def test_claude_points_at_agents():

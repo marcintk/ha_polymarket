@@ -3,10 +3,7 @@ import re
 from pathlib import Path
 
 MANIFEST_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "custom_components"
-    / "polymarket"
-    / "manifest.json"
+    Path(__file__).resolve().parent.parent / "custom_components" / "polymarket" / "manifest.json"
 )
 
 
