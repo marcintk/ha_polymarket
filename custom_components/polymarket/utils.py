@@ -30,23 +30,23 @@ def parse_float_from_list(
             json_value = holder[name]
             collection = json.loads(json_value)
 
-            if type(collection) == list:
+            if isinstance(collection, list):
                 if index < len(collection):
                     return float(collection[index])
                 else:
                     LOGGER.warning(
-                        f"List attribute '%s' has no valid number of items in '%s'!",
+                        "List attribute '%s' has no valid number of items in '%s'!",
                         name,
                         collection,
                     )
             else:
-                LOGGER.warning(f"Attribute '%s' is not a collection '%s'!", name, json_value)
+                LOGGER.warning("Attribute '%s' is not a collection '%s'!", name, json_value)
         except Exception as e:
             LOGGER.warning("List attribute '%s' exceptioned: %s!", name, e)
             return default
 
     elif required:
-        LOGGER.warning(f"List attribute '%s' not found for '%s'!", name, root)
+        LOGGER.warning("List attribute '%s' not found for '%s'!", name, root)
 
     return default
 

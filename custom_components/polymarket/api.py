@@ -5,6 +5,7 @@ from __future__ import annotations
 import aiohttp
 
 from http import HTTPStatus
+from typing import Any
 
 from .const import LOGGER
 
@@ -20,7 +21,7 @@ class PolymarketApi:
     def __init__(self) -> None:
         self._query_count: int = 0
         self._query_failed: int = 0
-        self._session = None
+        self._session: aiohttp.ClientSession | None = None
 
     def query_count(self) -> int:
         return self._query_count
@@ -28,15 +29,15 @@ class PolymarketApi:
     def query_failed(self) -> int:
         return self._query_failed
 
-    async def async_get_json(self, url: str) -> dict:
+    async def async_get_json(self, url: str) -> Any:
         """Get and Fetch the JSON data."""
         LOGGER.debug("Calling API: '%s'...", url)
 
         try:
             self._query_count += 1
 
-            if self._session == None:
-                self._session: ClientSession = aiohttp.ClientSession()
+            if self._session is None:
+                self._session = aiohttp.ClientSession()
 
             async with self._session.get(url, headers=self.headers) as response:
                 LOGGER.debug("Awaitng API response from %s...", url)

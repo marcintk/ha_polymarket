@@ -66,7 +66,7 @@ def test_mise_toml_defines_expected_tooling(mise):
     assert "requirements_test_all.txt" in _run_text(tasks["install"])
     assert "core.hooksPath .githooks" in _run_text(tasks["setup"])
 
-    assert _run_tasks(tasks["check"]) == ["lint", "coverage"]
+    assert _run_tasks(tasks["check"]) == ["lint", "typecheck", "coverage"]
     assert _run_tasks(tasks["ci"]) == ["check"]
     assert _run_tasks(tasks["pre-commit"]) == ["not-main", "lint-staged"]
 

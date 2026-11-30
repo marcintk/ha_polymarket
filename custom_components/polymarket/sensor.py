@@ -6,18 +6,16 @@ import voluptuous as vol
 
 # Import the device class from the component that you want to support
 
-from datetime import datetime
 from homeassistant.components.sensor import SensorEntity, PLATFORM_SCHEMA
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ATTRIBUTION
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.typing import DiscoveryInfoType
+from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from typing import Any, Final
+from typing import Any
 
-from .coordinator import PolyMarketDataUpdateCoordinator, EventsData, EventData, MarketData
+from .coordinator import PolyMarketDataUpdateCoordinator, EventsData
 from .const import (
     ATTRIBUTION,
     CONF_NAME,
@@ -60,7 +58,7 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
 
 async def async_setup_platform(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: ConfigType,
     async_add_entities: AddEntitiesCallback,
     discovery_info: DiscoveryInfoType | None = None,
 ):
@@ -109,7 +107,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
         data: EventsData = self.coordinator.data
 
-        attrs = {}
+        attrs: dict[str, Any] = {}
         attrs[ATTR_ATTRIBUTION] = ATTRIBUTION
         attrs["domain"] = DOMAIN
         attrs["scene"] = data.scene
@@ -120,7 +118,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
         events = []
         for event in data.events:
-            event_attrs = {}
+            event_attrs: dict[str, Any] = {}
             event_attrs["active"] = event.active
             event_attrs["closed"] = event.closed
             event_attrs["title"] = event.title
@@ -133,7 +131,7 @@ class PolymarketSensor(CoordinatorEntity[PolyMarketDataUpdateCoordinator], Senso
 
             markets = []
             for market in event.markets:
-                market_attrs = {}
+                market_attrs: dict[str, Any] = {}
                 market_attrs["active"] = market.active
                 market_attrs["closed"] = market.closed
                 market_attrs["title"] = market.title

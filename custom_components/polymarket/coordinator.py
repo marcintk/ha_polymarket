@@ -10,7 +10,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from .api import PolymarketApi
 from .const import LOGGER
 from .query import PolyMarketQuery
-from .utils import parse_str, parse_float, parse_float_from_list
+from .utils import parse_str, parse_float, parse_float_from_list, parse_value
 
 
 @dataclass
@@ -95,13 +95,13 @@ class PolyMarketDataUpdateCoordinator(DataUpdateCoordinator[EventsData]):
 
         for json_event in json_events:
             active = bool(json_event["active"])
-            endsAt = parse_str(json_event, "endDate", default=None)
+            endsAt = parse_value(json_event, "endDate", default=None)
 
             if active and endsAt is not None:
                 title = json_event["title"]
-                markets = [self._update_market_data(item) for item in json_event["markets"]]
+                all_markets = [self._update_market_data(item) for item in json_event["markets"]]
                 markets = sorted(
-                    filter(lambda m: m is not None and m.volume_24hr > 0, markets),
+                    (m for m in all_markets if m is not None and m.volume_24hr > 0),
                     key=lambda entry: entry.win_price,
                     reverse=True,
                 )
@@ -123,7 +123,7 @@ class PolyMarketDataUpdateCoordinator(DataUpdateCoordinator[EventsData]):
 
         return data
 
-    def _update_market_data(self, json_market: dict) -> MarketData:
+    def _update_market_data(self, json_market: dict) -> MarketData | None:
         active = bool(json_market["active"])
 
         if active:

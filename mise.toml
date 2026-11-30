@@ -36,7 +36,7 @@ run = [
 ]
 
 [tasks.typecheck]
-description = "mypy on custom_components/polymarket (outside check and ci until production code passes it)"
+description = "mypy on custom_components/polymarket"
 depends = ["install"]
 run = "python -m mypy custom_components/polymarket"
 
@@ -50,8 +50,8 @@ description = "prettier for markdown files"
 run = "prettier --write \"**/*.md\""
 
 [tasks.check]
-description = "everything CI runs: lint, then coverage"
-run = [{ task = "lint" }, { task = "coverage" }]
+description = "everything CI runs: lint, typecheck, then coverage"
+run = [{ task = "lint" }, { task = "typecheck" }, { task = "coverage" }]
 
 [tasks.ci]
 description = "what the CI workflow runs: check"
