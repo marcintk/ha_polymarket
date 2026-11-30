@@ -1,6 +1,8 @@
+import logging
+
 import pytest
 
-from custom_components.polymarket.utils import parse_float, parse_float_from_list, parse_str
+from custom_components.polymarket.utils import parse_float, parse_float_from_list, parse_str, parse_value
 
 
 @pytest.mark.parametrize(
@@ -50,3 +52,33 @@ def _run_parse(attr_type, attr_name:str, attr_value:str, required:False) -> floa
         return parse_float_from_list(holder, attr_name, required=required)
 
     assert False
+
+
+def test_wrappers_default_not_required_log_nothing(caplog) -> None:
+    with caplog.at_level(logging.DEBUG):
+        assert parse_str({}, 'x') == 'n/a'
+        assert parse_float({}, 'x') == 0.0
+        assert parse_float_from_list({}, 'x') == 0.0
+        assert parse_value({}, 'x') is None
+    assert caplog.records == []
+
+
+def test_parse_value_required_default_root(caplog) -> None:
+    assert parse_value({}, 'x', required=True) is None
+    assert [r.message for r in caplog.records] == ["Attribute 'x' not found for 'not-provided', returning default=None."]
+
+
+def test_wrappers_custom_root(caplog) -> None:
+    parse_str({}, 'x', root='r', required=True)
+    parse_float({}, 'y', root='r', required=True)
+    parse_float_from_list({}, 'z', root='r', required=True)
+    assert [r.message for r in caplog.records] == [
+        "Attribute 'x' not found for 'r', returning default=n/a.",
+        "Attribute 'y' not found for 'r', returning default=0.0.",
+        "List attribute 'z' not found for 'r'!",
+    ]
+
+
+def test_parse_str_converts_to_str() -> None:
+    assert parse_str({'x': 5}, 'x') == '5'
+    assert parse_value({'x': 5}, 'x') == '5'
