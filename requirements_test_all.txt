@@ -1,1 +1,3 @@
 pytest>=8.0.2
+pytest-cov
+mutmut==3.9.0

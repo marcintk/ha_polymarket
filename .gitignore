@@ -1,1 +1,7 @@
 __pycache__
+.coverage
+.idea/
+.pytest_cache/
+.venv/
+.vscode/
+mutants/
