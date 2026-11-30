@@ -55,7 +55,7 @@ def test_path_is_ignored(path):
         "custom_components/polymarket/sensor.py",
         "mise.toml",
         ".githooks/pre-commit",
-        ".github/workflows/tests.yml",
+        ".github/workflows/integration-build-and-test.yml",
         "hacs.json",
     ],
 )

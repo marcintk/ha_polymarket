@@ -7,7 +7,7 @@ from scripts.release.package import build_zip
 
 ROOT = Path(__file__).resolve().parent.parent
 HACS_PATH = ROOT / "hacs.json"
-PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "publish-release.yml"
+PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "integration-publish-release.yml"
 
 
 def _load_hacs():

@@ -5,8 +5,9 @@
 [![Issues][issues-shield]][issues] [![PRs][prs-shield]][prs]
 [![Last Commit][last-commit-shield]][commits]
 
-[![Tests][ci-shield]][ci] [![Coverage][coverage-shield]][ci] [![CodeQL][codeql-shield]][codeql]
-[![OpenSSF][scorecard-shield]][scorecard] [![Socket.dev][socket-shield]][socket]
+[![Build and Test][ci-shield]][ci] [![Coverage][coverage-shield]][ci]
+[![CodeQL][codeql-shield]][codeql] [![OpenSSF][scorecard-shield]][scorecard]
+[![Socket.dev][socket-shield]][socket]
 
 Bug or feature request? [Open an issue][new-issue].
 
@@ -103,9 +104,9 @@ The entity can be displayed, for example, with use of
 
 <!-- Reference links -->
 
-[ci]: https://github.com/marcintk/ha_polymarket/actions/workflows/tests.yml
+[ci]: https://github.com/marcintk/ha_polymarket/actions/workflows/integration-build-and-test.yml
 [ci-shield]:
-  https://img.shields.io/github/actions/workflow/status/marcintk/ha_polymarket/tests.yml?branch=main&label=Tests
+  https://img.shields.io/github/actions/workflow/status/marcintk/ha_polymarket/integration-build-and-test.yml?branch=main&label=Build%20and%20Test
 [codeql]: https://github.com/marcintk/ha_polymarket/security/code-scanning
 [codeql-shield]:
   https://img.shields.io/github/actions/workflow/status/marcintk/ha_polymarket/codeql-analysis.yml?branch=main&label=CodeQL
