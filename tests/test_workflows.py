@@ -245,3 +245,11 @@ def test_publish_release_creates_draft_release_with_assets():
         "dist/polymarket.zip.intoto.jsonl",
     ]:
         assert name in files
+
+
+def test_required_status_check_job_names_match_ruleset():
+    tests_jobs = load(WORKFLOWS_DIR / "tests.yml")["jobs"]
+    codeql_jobs = load(WORKFLOWS_DIR / "codeql-analysis.yml")["jobs"]
+    assert "build" in tests_jobs
+    assert "analyze" in codeql_jobs
+    assert "ci" not in tests_jobs
