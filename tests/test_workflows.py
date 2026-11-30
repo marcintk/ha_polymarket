@@ -22,3 +22,18 @@ def test_workflow_is_valid_yaml_with_expected_content(filename, required_text):
     assert isinstance(data.get("jobs"), dict)
     for needle in required_text:
         assert needle in text
+
+
+def test_validate_workflow_hacs_action_config():
+    data = yaml.safe_load((WORKFLOWS_DIR / "validate.yml").read_text())
+
+    hacs_steps = [
+        step
+        for job in data["jobs"].values()
+        for step in job.get("steps", [])
+        if str(step.get("uses", "")).startswith("hacs/action@")
+    ]
+
+    assert len(hacs_steps) == 1
+    assert hacs_steps[0]["with"]["category"] == "integration"
+    assert hacs_steps[0]["with"]["ignore"] == "brands"
