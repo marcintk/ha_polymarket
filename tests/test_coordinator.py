@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import datetime
 
 import pytest
@@ -11,6 +12,7 @@ from custom_components.polymarket.coordinator import (
     MarketData,
     PolyMarketDataUpdateCoordinator,
 )
+from custom_components.polymarket.api import PolymarketApi
 from custom_components.polymarket.query import PolyMarketQuery
 
 HEAD = "http://gamma-api.polymarket.com/events?ascending=false&order=volume24hr&active=true&closed=false"
@@ -227,3 +229,56 @@ async def test_refresh_success_publishes_data(hass):
     await coordinator.async_refresh()
     assert coordinator.last_update_success is True
     assert coordinator.data.events[0].title == "X"
+
+
+def debug_messages(caplog):
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.levelno == logging.DEBUG and r.name == "custom_components.polymarket"
+    ]
+
+
+async def test_init_creates_real_api_binds_hass_and_logs(hass, caplog):
+    caplog.set_level(logging.DEBUG, logger="custom_components.polymarket")
+    coordinator = PolyMarketDataUpdateCoordinator(hass, make_query())
+    assert coordinator.hass is hass
+    assert isinstance(coordinator._api, PolymarketApi)
+    assert debug_messages(caplog) == ["Polymarket --init-- My Markets"]
+
+
+async def test_async_setup_logs_literal_message(hass, caplog):
+    coordinator = make_coordinator(hass, [])
+    caplog.set_level(logging.DEBUG, logger="custom_components.polymarket")
+    await coordinator._async_setup()
+    assert debug_messages(caplog) == ["Polymarket --_async_setup-- {self.name}"]
+
+
+async def test_update_logs_name_and_query_count(hass, caplog):
+    coordinator = make_coordinator(hass, [[]])
+    coordinator._api.count = 4
+    caplog.set_level(logging.DEBUG, logger="custom_components.polymarket")
+    await coordinator._async_update_data()
+    assert debug_messages(caplog) == ["Polymarket My Markets --_async_update_data-- 4"]
+
+
+async def test_closed_flags_and_volume_boundary(hass):
+    payload = [
+        event(
+            "Closed",
+            closed=True,
+            markets=[
+                market("One", 0.3, vol24=1, closed=True),
+                market("Half", 0.4, vol24=0.5),
+                market("Zero", 0.5, vol24=0),
+            ],
+        )
+    ]
+    coordinator = make_coordinator(hass, [payload])
+    data = await coordinator._async_update_data()
+    ev = data.events[0]
+    assert ev.closed is True
+    assert [m.title for m in ev.markets] == ["Half", "One"]
+    by_title = {m.title: m for m in ev.markets}
+    assert by_title["One"].closed is True
+    assert by_title["Half"].closed is False
