@@ -20,7 +20,6 @@ def test_requirements_test_all_pins_every_entry_and_lists_tooling():
         "pytest",
         "pytest-cov",
         "mutmut",
-        "pyyaml",
         "ruff",
         "mypy",
         "homeassistant",

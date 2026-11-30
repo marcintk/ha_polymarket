@@ -187,9 +187,9 @@ def test_publish_release_workflow_exists():
     assert PUBLISH_PATH.is_file()
 
 
-def test_publish_release_triggers_on_version_tag_push():
+def test_publish_release_triggers_on_version_and_prerelease_tag_push():
     on = triggers(load(PUBLISH_PATH))
-    assert on["push"]["tags"] == ["v*.*.*"]
+    assert on["push"]["tags"] == ["v*.*.*", "v*.*.*-*"]
 
 
 def test_publish_release_job_permissions():
