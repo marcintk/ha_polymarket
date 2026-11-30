@@ -251,3 +251,27 @@ def test_attributes_reflect_updated_coordinator_data():
 
     assert len(sensor.extra_state_attributes["events"]) == 1
     assert sensor.extra_state_attributes["events"][0]["markets"][0]["winPrice"] == 62.5
+
+
+async def test_setup_platform_passes_hass_and_query_and_logs(fake_coordinator, caplog):
+    config = PLATFORM_SCHEMA(valid_config(scenes=[{"name": "politics"}]))
+    hass = object()
+    kwargs_seen = []
+
+    def add_entities(entities, **kwargs):
+        kwargs_seen.append(kwargs)
+
+    with caplog.at_level("DEBUG", logger="custom_components.polymarket"):
+        await async_setup_platform(hass, config, add_entities)
+
+    coordinator = fake_coordinator.instances[0]
+    assert coordinator.hass is hass
+    assert coordinator.query.name() == "PM"
+    assert coordinator.query.unique_id() == "pm_1"
+    assert kwargs_seen == [{"update_before_add": False}]
+
+    records = [r for r in caplog.records if r.name == "custom_components.polymarket"]
+    debug = [r for r in records if r.levelname == "DEBUG"]
+    info = [r for r in records if r.levelname == "INFO"]
+    assert [r.getMessage() for r in debug] == [f"Polymarket --sensor-- {config}."]
+    assert [r.getMessage() for r in info] == [f"Polymarket sensor addd: {coordinator.query}."]
