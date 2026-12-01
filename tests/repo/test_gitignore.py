@@ -1,9 +1,8 @@
 import subprocess
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+from tests import ROOT
 
 
 def _is_ignored(path: str) -> bool:

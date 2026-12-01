@@ -18,7 +18,7 @@ jobs:
         with:
           version: 2026.11.14
       - uses: ./.github/actions/socket-firewall
-      - run: mise run ci
+      - run: mise run check
       - name: Coverage summary
         if: always()
         run: mise run --quiet coverage-summary >> "$GITHUB_STEP_SUMMARY"

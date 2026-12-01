@@ -7,7 +7,7 @@ Python 3.14 | pytest + pytest-cov | ruff | mutmut | HACS integration
 Setup, once per clone: `mise install`, then `mise run setup` (installs dependencies and enables the
 git hooks). `mise tasks ls` lists every task.
 
-Done means `mise run ci` is green: lint (ruff check, ruff format and prettier for markdown, no
+Done means `mise run check` is green: lint (ruff check, ruff format and prettier for markdown, no
 writes), mypy and the 100% coverage gate from `pyproject.toml`. `mise run test` runs the same suite
 without the gate, so it can pass while CI fails.
 
@@ -26,7 +26,8 @@ tag. `mise run package` builds the HACS zip; the release workflow creates a draf
 
 ## Tests
 
-- `tests/` has one test file per module under `custom_components/polymarket`, plus repo-config tests
-  (workflows, mise, git hooks, docs, packaging).
+- `tests/unit/` has one test file per module under `custom_components/polymarket`; `tests/scripts/`
+  has the tests of `scripts/`; `tests/repo/` has the repo-config tests (workflows, git hooks, docs,
+  packaging).
 - Home Assistant test notes: import `homeassistant` before `voluptuous`; a real `HomeAssistant`
   needs `homeassistant.helpers.frame.async_setup` called first.

@@ -1,4 +1,7 @@
-from scripts.mutation.summary import parse_results, render, score
+import subprocess
+
+from scripts.mutation import summary
+from scripts.mutation.summary import group_by_file, main, parse_results, render, score
 
 RESULTS = """\
     custom_components.polymarket.utils.x_parse_str__mutmut_1: killed
@@ -89,3 +92,32 @@ def test_render_shows_na_when_no_valid_mutants():
         ]
     )
     assert render({"a.py": {"skipped": 4}}).rstrip("\n") == expected
+
+
+def test_group_by_file_ignores_unrelated_lines():
+    assert group_by_file("noise\n\n") == {}
+
+
+def test_group_by_file_maps_modules_to_paths():
+    grouped = group_by_file(RESULTS)
+    assert set(grouped) == {
+        "custom_components/polymarket/utils.py",
+        "custom_components/polymarket/api.py",
+    }
+    assert grouped["custom_components/polymarket/utils.py"]["killed"] == 1
+    assert grouped["custom_components/polymarket/api.py"]["killed"] == 1
+
+
+def test_main_prints_the_rendered_summary(monkeypatch, capsys):
+    commands = []
+
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=RESULTS, stderr="")
+
+    monkeypatch.setattr(summary.subprocess, "run", fake_run)
+    assert main() == 0
+    assert commands[0][1:] == ["-m", "mutmut", "results", "--all", "true"]
+    printed = capsys.readouterr().out
+    assert "| **All files** | 50.00 | 2 | 1 | 1 | 1 |" in printed
+    assert "| custom_components/polymarket/api.py | 100.00 | 1 | 0 | 0 | 0 |" in printed

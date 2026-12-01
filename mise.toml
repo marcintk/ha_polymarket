@@ -40,9 +40,9 @@ run = [
 ]
 
 [tasks.typecheck]
-description = "mypy on custom_components/polymarket"
+description = "mypy on custom_components/polymarket and scripts"
 depends = ["install"]
-run = "python -m mypy custom_components/polymarket"
+run = "python -m mypy custom_components/polymarket scripts"
 
 [tasks.fix]
 description = "ruff check with auto-fix, then ruff format"
@@ -57,10 +57,6 @@ run = "prettier --write \"**/*.md\""
 description = "everything CI runs: lint, typecheck, then coverage"
 run = [{ task = "lint" }, { task = "typecheck" }, { task = "coverage" }]
 
-[tasks.ci]
-description = "what the CI workflow runs: check"
-run = [{ task = "check" }]
-
 [tasks.mutate]
 description = "mutation testing with mutmut (slow)"
 depends = ["install"]
@@ -68,7 +64,6 @@ run = "python -m mutmut run"
 
 [tasks.mutate-summary]
 description = "print the last mutation report summary"
-depends = ["install"]
 run = "python -m scripts.mutation.summary"
 
 [tasks.mutate-report-failure]

@@ -1,7 +1,17 @@
+import json
+import subprocess
+
 import pytest
 
 from scripts.release import validate_tag
-from scripts.release.validate_tag import is_pre_release, main, parse_release_tag, validate
+from scripts.release.validate_tag import (
+    is_pre_release,
+    list_tags,
+    main,
+    parse_release_tag,
+    read_manifest_version,
+    validate,
+)
 
 
 @pytest.mark.parametrize(
@@ -98,3 +108,29 @@ def test_main_returns_one_and_reports_error(monkeypatch, capsys):
     assert main(["validate_tag", "v0.0.2"]) == 1
     captured = capsys.readouterr()
     assert "0.0.1" in captured.out + captured.err
+
+
+def test_read_manifest_version_reads_the_version_key(tmp_path, monkeypatch):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"domain": "x", "version": "4.5.6"}), encoding="utf-8")
+    monkeypatch.setattr(validate_tag, "MANIFEST", manifest)
+    assert read_manifest_version() == "4.5.6"
+
+
+def test_list_tags_lists_the_tags_of_the_current_repository(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    identity = [
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "tag.gpgSign=false",
+    ]
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", *identity, "commit", "-q", "--allow-empty", "-m", "init"], check=True)
+    subprocess.run(["git", *identity, "tag", "v0.0.1"], check=True)
+    subprocess.run(["git", *identity, "tag", "v0.0.2"], check=True)
+    assert list_tags() == ["v0.0.1", "v0.0.2"]

@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import timedelta, datetime
+from datetime import datetime, timedelta
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .api import PolymarketApi
 from .const import LOGGER
 from .query import PolyMarketQuery
-from .utils import parse_str, parse_float, parse_float_from_list, parse_value
+from .utils import parse_float, parse_float_from_list, parse_str, parse_value
 
 
 @dataclass
@@ -95,9 +96,9 @@ class PolyMarketDataUpdateCoordinator(DataUpdateCoordinator[EventsData]):
 
         for json_event in json_events:
             active = bool(json_event["active"])
-            endsAt = parse_value(json_event, "endDate", default=None)
+            ends_at_value = parse_value(json_event, "endDate", default=None)
 
-            if active and endsAt is not None:
+            if active and ends_at_value is not None:
                 title = json_event["title"]
                 all_markets = [self._update_market_data(item) for item in json_event["markets"]]
                 markets = sorted(
@@ -115,7 +116,7 @@ class PolyMarketDataUpdateCoordinator(DataUpdateCoordinator[EventsData]):
                         volume=parse_float(json_event, "volume", root=title),
                         volume_24hr=parse_float(json_event, "volume24hr", root=title),
                         liquidity=parse_float(json_event, "liquidity", root=title),
-                        ends_at=endsAt,
+                        ends_at=ends_at_value,
                         updated_at=json_event["updatedAt"],
                         markets=markets,
                     )

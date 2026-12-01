@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 import subprocess
@@ -17,7 +18,7 @@ def gh(*args):
 
 
 def ensure_label():
-    try:
+    with contextlib.suppress(subprocess.CalledProcessError):
         gh(
             "label",
             "create",
@@ -27,8 +28,6 @@ def ensure_label():
             "--description",
             "Weekly mutmut run failed",
         )
-    except subprocess.CalledProcessError:
-        pass
 
 
 def main(env=os.environ):

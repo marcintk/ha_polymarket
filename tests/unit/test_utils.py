@@ -118,7 +118,7 @@ def test_parse(
         assert record.message == expected_message
 
 
-def _run_parse(attr_type, attr_name: str, attr_value: str, required: False) -> float | str:
+def _run_parse(attr_type, attr_name: str, attr_value: str, required: bool) -> float | str:
     holder = {"value": attr_value}
 
     if attr_type is str:
@@ -130,7 +130,7 @@ def _run_parse(attr_type, attr_name: str, attr_value: str, required: False) -> f
     if attr_type is list:
         return parse_float_from_list(holder, attr_name, required=required)
 
-    assert False
+    pytest.fail(f"unsupported attr_type {attr_type}")
 
 
 def test_wrappers_default_not_required_log_nothing(caplog) -> None:

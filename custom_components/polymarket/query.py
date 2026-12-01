@@ -6,16 +6,16 @@ from collections.abc import Mapping
 from typing import Any
 
 from .const import (
-    CONF_NAME,
-    CONF_UNIQUE_ID,
-    CONF_REFRESH,
     CONF_LIMIT,
-    CONF_SCENES,
+    CONF_NAME,
+    CONF_REFRESH,
+    CONF_SCENE_EXCLUDE_TAG_IDS,
     CONF_SCENE_NAME,
     CONF_SCENE_TAG_SLUG,
-    CONF_SCENE_EXCLUDE_TAG_IDS,
-    URL_HEAD,
+    CONF_SCENES,
+    CONF_UNIQUE_ID,
     URL_EVENTS,
+    URL_HEAD,
 )
 
 
@@ -35,7 +35,7 @@ class PolyMarketQueryScene:
 
     def _exclude_tag_ids_url(self) -> str:
         if len(self._exclude_tag_ids) > 0:
-            return "&" + "&".join(map(lambda id: f"exclude_tag_id={id}", self._exclude_tag_ids))
+            return "&" + "&".join(f"exclude_tag_id={tag_id}" for tag_id in self._exclude_tag_ids)
         return ""
 
 

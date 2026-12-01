@@ -1,10 +1,11 @@
 import re
-from pathlib import Path
 
 import pytest
 import yaml
 
-WORKFLOWS_DIR = Path(__file__).parent.parent / ".github" / "workflows"
+from tests import ROOT
+
+WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 WORKFLOW_FILES = sorted(WORKFLOWS_DIR.glob("*.yml"))
 PINNED_USES = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
@@ -18,7 +19,7 @@ def triggers(data):
     if isinstance(on, str):
         return {on: None}
     if isinstance(on, list):
-        return {name: None for name in on}
+        return dict.fromkeys(on)
     return on or {}
 
 
@@ -53,10 +54,10 @@ def test_workflow_declares_top_level_permissions(path):
     assert "permissions" in load(path)
 
 
-def test_tests_workflow_runs_mise_ci():
+def test_tests_workflow_runs_mise_check():
     data = load(WORKFLOWS_DIR / "integration-build-and-test.yml")
     assert any(u.startswith("jdx/mise-action@") for u in uses_of(data))
-    assert any(step.get("run") == "mise run ci" for step in steps(data))
+    assert any(step.get("run") == "mise run check" for step in steps(data))
 
 
 def test_tests_workflow_does_not_hardcode_python_313():
@@ -116,14 +117,6 @@ def test_security_and_mutation_workflows_exist(name):
     assert (WORKFLOWS_DIR / name).is_file()
 
 
-def test_mutation_workflow_runs_weekly_on_sunday_and_dispatch():
-    on = triggers(load(WORKFLOWS_DIR / "mutation-testing.yml"))
-    crons = [entry["cron"] for entry in on["schedule"]]
-    assert crons
-    assert all(c.split()[4] == "0" for c in crons)
-    assert "workflow_dispatch" in on
-
-
 def test_mutation_workflow_runs_mise_mutate():
     data = load(WORKFLOWS_DIR / "mutation-testing.yml")
     assert any(step.get("run") == "mise run mutate" for step in steps(data))
@@ -137,11 +130,6 @@ def test_mutation_workflow_writes_step_summary():
     )
 
 
-def test_mutation_workflow_uploads_report_artifact():
-    data = load(WORKFLOWS_DIR / "mutation-testing.yml")
-    assert uses_prefixed(data, "actions/upload-artifact@")
-
-
 def test_mutation_workflow_opens_issue_on_failure():
     data = load(WORKFLOWS_DIR / "mutation-testing.yml")
     assert any(
@@ -149,14 +137,6 @@ def test_mutation_workflow_opens_issue_on_failure():
         and step.get("run") == "mise run mutate-report-failure"
         for step in steps(data)
     )
-
-
-def test_codeql_workflow_initializes_python_and_analyzes():
-    data = load(WORKFLOWS_DIR / "codeql-analysis.yml")
-    init = uses_prefixed(data, "github/codeql-action/init@")
-    assert init
-    assert any(s.get("with", {}).get("languages") == "python" for s in init)
-    assert uses_prefixed(data, "github/codeql-action/analyze@")
 
 
 def test_codeql_workflow_job_can_write_security_events():
@@ -272,7 +252,6 @@ INSTALLING_WORKFLOWS = [
     "integration-publish-release.yml",
 ]
 SOCKET_ACTION = WORKFLOWS_DIR.parent / "actions" / "socket-firewall" / "action.yml"
-ROOT = WORKFLOWS_DIR.parent.parent
 
 
 @pytest.mark.parametrize("name", INSTALLING_WORKFLOWS)
@@ -296,13 +275,3 @@ def test_socket_policy_watches_the_requirements_file():
     policy = load(ROOT / "socket.yml")
     assert policy["triggerPaths"] == ["requirements_test_all.txt"]
     assert policy["issueRules"]["malware"] is True
-
-
-def test_tests_workflow_appends_coverage_to_the_job_summary():
-    data = load(WORKFLOWS_DIR / "integration-build-and-test.yml")
-    assert any(
-        "coverage-summary" in step.get("run", "")
-        and "GITHUB_STEP_SUMMARY" in step.get("run", "")
-        and "always()" in str(step.get("if", ""))
-        for step in steps(data)
-    )

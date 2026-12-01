@@ -1,10 +1,11 @@
 import zipfile
 from pathlib import Path
 
-from scripts.release.package import build_zip
+from scripts.release import package
+from scripts.release.package import build_zip, main
+from tests import ROOT
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-INTEGRATION = REPO_ROOT / "custom_components" / "polymarket"
+INTEGRATION = ROOT / "custom_components" / "polymarket"
 
 
 def make_source(root: Path) -> Path:
@@ -72,3 +73,12 @@ def test_build_zip_of_real_integration(tmp_path):
     assert "sensor.py" in entries
     assert not any("__pycache__" in entry or entry.endswith(".pyc") for entry in entries)
     assert not any(entry.startswith("custom_components") for entry in entries)
+
+
+def test_main_builds_the_zip_into_dist(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(package, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package, "INTEGRATION", make_source(tmp_path))
+    assert main() == 0
+    built = tmp_path / "dist" / "polymarket.zip"
+    assert built.is_file()
+    assert capsys.readouterr().out.strip() == str(built)
