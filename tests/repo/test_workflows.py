@@ -84,12 +84,12 @@ def test_hassfest_workflow_runs_hassfest():
     assert any(u.startswith("home-assistant/actions/hassfest@") for u in uses_of(data))
 
 
-def test_hacs_workflow_validates_the_integration_without_brands():
+def test_hacs_workflow_validates_the_integration_with_every_check():
     data = load(WORKFLOWS_DIR / "hacs-validation.yml")
     hacs = [step for step in steps(data) if step.get("uses", "").startswith("hacs/action@")]
     assert hacs
     assert all(s.get("with", {}).get("category") == "integration" for s in hacs)
-    assert all(s["with"].get("ignore") == "brands" for s in hacs)
+    assert all("ignore" not in s["with"] for s in hacs)
 
 
 @pytest.mark.parametrize("name", VALIDATION_WORKFLOWS)
@@ -267,11 +267,11 @@ def test_socket_firewall_action_installs_requirements_through_sfw():
     assert all(PINNED_USES.match(u) for u in uses)
     assert any(u.startswith("SocketDev/action@") for u in uses)
     script = "\n".join(step.get("run", "") for step in action["runs"]["steps"])
-    assert "sfw pip install -r requirements_test_all.txt" in script
+    assert "sfw pip install -r tests/requirements.txt" in script
     assert ".venv/.installed" in script
 
 
 def test_socket_policy_watches_the_requirements_file():
     policy = load(ROOT / "socket.yml")
-    assert policy["triggerPaths"] == ["requirements_test_all.txt"]
+    assert policy["triggerPaths"] == ["tests/requirements.txt"]
     assert policy["issueRules"]["malware"] is True

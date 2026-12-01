@@ -10,10 +10,10 @@ This repo runs several automated checks against every push and pull request:
   — scores the repo's supply-chain hygiene (branch protection, action pinning, CI hardening).
 - **[Dependabot](https://github.com/marcintk/ha_polymarket/security/dependabot)** — weekly update
   PRs for vulnerable pip and GitHub Actions dependencies.
-- **[Socket](https://socket.dev)** — scans `requirements_test_all.txt` changes on every PR for
-  malware, typosquats, and other supply-chain risks in new or changed dependencies, and its Firewall
-  (`sfw`) gates `pip install` in CI so a malicious package can't install even between Dependabot's
-  weekly runs. Repo policy is checked in at
+- **[Socket](https://socket.dev)** — scans `tests/requirements.txt` changes on every PR for malware,
+  typosquats, and other supply-chain risks in new or changed dependencies, and its Firewall (`sfw`)
+  gates `pip install` in CI so a malicious package can't install even between Dependabot's weekly
+  runs. Repo policy is checked in at
   [`socket.yml`](https://github.com/marcintk/ha_polymarket/blob/main/socket.yml).
 - **Mutation testing** — a weekly scheduled workflow runs mutation tests against the integration to
   check that the test suite actually catches regressions.

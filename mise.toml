@@ -7,12 +7,12 @@ node = "26"
 _.path = ["{{config_root}}/.venv/bin"]
 
 [tasks.install]
-description = "create .venv if missing and install requirements_test_all.txt into it"
-sources = ["requirements_test_all.txt"]
+description = "create .venv if missing and install tests/requirements.txt into it"
+sources = ["tests/requirements.txt"]
 outputs = ["{{config_root}}/.venv/.installed"]
 run = '''
 test -d .venv || python -m venv .venv
-.venv/bin/pip install -r requirements_test_all.txt
+.venv/bin/pip install -r tests/requirements.txt
 touch .venv/.installed
 '''
 

@@ -6,11 +6,22 @@ from scripts.release.package import build_zip
 from tests import ROOT
 
 HACS_PATH = ROOT / "hacs.json"
+MANIFEST_PATH = ROOT / "custom_components" / "polymarket" / "manifest.json"
 PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "integration-publish-release.yml"
 
 
 def _load_hacs():
     return json.loads(HACS_PATH.read_text(encoding="utf-8"))
+
+
+def test_hacs_minimum_homeassistant_version_is_pinned():
+    assert _load_hacs().get("homeassistant") == "2026.3.0"
+
+
+def test_manifest_version_is_pinned():
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+    assert manifest["version"] == "1.1.0"
 
 
 def test_hacs_filename_is_uploaded_by_release_step():

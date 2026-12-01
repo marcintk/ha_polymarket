@@ -1,7 +1,7 @@
 version: 2
 
 triggerPaths:
-  - "requirements_test_all.txt"
+  - "tests/requirements.txt"
 
 issueRules:
   malware: true

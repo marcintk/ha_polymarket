@@ -82,3 +82,11 @@ def test_main_builds_the_zip_into_dist(tmp_path, monkeypatch, capsys):
     built = tmp_path / "dist" / "polymarket.zip"
     assert built.is_file()
     assert capsys.readouterr().out.strip() == str(built)
+
+
+def test_real_release_zip_contains_brand_icons_at_root(tmp_path):
+    result = build_zip(package.INTEGRATION, tmp_path)
+    entries = names(result)
+    assert "brand/icon.png" in entries
+    assert "brand/icon@2x.png" in entries
+    assert not any(entry.startswith("custom_components/") for entry in entries)
