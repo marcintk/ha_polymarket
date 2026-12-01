@@ -1,5 +1,6 @@
 {
   "name": "Home Assistant Polymarket Integration",
+  "homeassistant": "2026.3.0",
   "zip_release": true,
   "filename": "polymarket.zip"
 }

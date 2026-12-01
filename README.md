@@ -1,5 +1,7 @@
 # Polymarket
 
+![Example of the integration display](https://raw.githubusercontent.com/marcintk/ha_polymarket/main/docs/example.png)
+
 [![hacs_badge][hacs-shield]][hacs] [![GitHub Release][releases-shield]][releases]
 [![License][license-shield]][license] [![Downloads][downloads-shield]][releases]
 [![Issues][issues-shield]][issues] [![PRs][prs-shield]][prs]
@@ -20,10 +22,14 @@ and markets.
 
 ### HACS (recommended)
 
+Installs through the HACS custom repository and needs Home Assistant 2026.3.0 or newer.
+
 1. In Home Assistant, open HACS, click the three-dot menu and select **Custom repositories**.
 2. Add `https://github.com/marcintk/ha_polymarket` with category **Integration**.
 3. Find **Polymarket** in HACS and download it.
 4. Restart Home Assistant.
+5. Add the `sensor:` YAML from [Configuration](#configuration) to `configuration.yaml`.
+6. Restart Home Assistant again, a YAML-defined sensor needs a full restart.
 
 ### Manual
 
@@ -98,9 +104,12 @@ Events:
 ## Display
 
 The entity can be displayed, for example, with use of
-[button card](https://github.com/custom-cards/button-card) i.e.:
+[button card](https://github.com/custom-cards/button-card).
 
-![Example of the integration display](example.png)
+## Releasing
+
+Push a `vX.Y.Z` tag equal to the version in `manifest.json`. The release workflow creates a draft
+release with `polymarket.zip`. Publish the draft, otherwise HACS cannot see it.
 
 <!-- Reference links -->
 
