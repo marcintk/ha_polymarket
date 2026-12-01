@@ -6,13 +6,13 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
 
+from custom_components.polymarket.api import PolymarketApi
 from custom_components.polymarket.coordinator import (
     EventData,
     EventsData,
     MarketData,
     PolyMarketDataUpdateCoordinator,
 )
-from custom_components.polymarket.api import PolymarketApi
 from custom_components.polymarket.query import PolyMarketQuery
 
 HEAD = "http://gamma-api.polymarket.com/events?ascending=false&order=volume24hr&active=true&closed=false"

@@ -2,33 +2,33 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import voluptuous as vol
 
 # Import the device class from the component that you want to support
-
-from homeassistant.components.sensor import SensorEntity, PLATFORM_SCHEMA
+from homeassistant.components.sensor import PLATFORM_SCHEMA, SensorEntity
 from homeassistant.const import ATTR_ATTRIBUTION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from typing import Any
 
-from .coordinator import PolyMarketDataUpdateCoordinator, EventsData
 from .const import (
     ATTRIBUTION,
-    CONF_NAME,
-    CONF_UNIQUE_ID,
-    CONF_REFRESH,
     CONF_LIMIT,
-    CONF_SCENES,
+    CONF_NAME,
+    CONF_REFRESH,
+    CONF_SCENE_EXCLUDE_TAG_IDS,
     CONF_SCENE_NAME,
     CONF_SCENE_TAG_SLUG,
-    CONF_SCENE_EXCLUDE_TAG_IDS,
+    CONF_SCENES,
+    CONF_UNIQUE_ID,
     DOMAIN,
     LOGGER,
 )
+from .coordinator import EventsData, PolyMarketDataUpdateCoordinator
 from .query import PolyMarketQuery
 
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
@@ -66,7 +66,8 @@ async def async_setup_platform(
 
     LOGGER.debug("Polymarket --sensor-- %s.", entry)
 
-    # This gets the data update coordinator from the config entry runtime data as specified in your __init__.py
+    # This gets the data update coordinator from the config entry runtime data as specified in
+    # your __init__.py
     # coordinator: PolyMarketDataUpdateCoordinator = entry.runtime_data.coordinator
 
     query = PolyMarketQuery(entry)

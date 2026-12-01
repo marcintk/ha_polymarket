@@ -33,12 +33,11 @@ def parse_float_from_list(
             if isinstance(collection, list):
                 if index < len(collection):
                     return float(collection[index])
-                else:
-                    LOGGER.warning(
-                        "List attribute '%s' has no valid number of items in '%s'!",
-                        name,
-                        collection,
-                    )
+                LOGGER.warning(
+                    "List attribute '%s' has no valid number of items in '%s'!",
+                    name,
+                    collection,
+                )
             else:
                 LOGGER.warning("Attribute '%s' is not a collection '%s'!", name, json_value)
         except Exception as e:

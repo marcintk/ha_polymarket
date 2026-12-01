@@ -8,17 +8,18 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
-source = ["custom_components/polymarket"]
+source = ["custom_components/polymarket", "scripts"]
 branch = true
 
 [tool.coverage.report]
 fail_under = 100
 show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.mutmut]
-paths_to_mutate = ["custom_components/polymarket"]
-pytest_add_cli_args_test_selection = ["tests/test_api.py", "tests/test_coordinator.py", "tests/test_query.py", "tests/test_sensor.py", "tests/test_utils.py"]
+source_paths = ["custom_components/polymarket"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_api.py", "tests/unit/test_coordinator.py", "tests/unit/test_query.py", "tests/unit/test_sensor.py", "tests/unit/test_utils.py"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
+select = ["E4", "E7", "E9", "F", "E501", "I", "B", "UP", "N", "C4", "SIM", "RET", "PT", "RUF", "G"]
 

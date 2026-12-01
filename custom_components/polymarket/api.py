@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import aiohttp
-
 from http import HTTPStatus
-from typing import Any
+from typing import Any, ClassVar
+
+import aiohttp
 
 from .const import LOGGER
 
@@ -16,7 +16,7 @@ USER_AGENT = (
 
 
 class PolymarketApi:
-    headers: dict = {"User-Agent": USER_AGENT, "Accept": "application/ld+json"}
+    headers: ClassVar[dict[str, str]] = {"User-Agent": USER_AGENT, "Accept": "application/ld+json"}
 
     def __init__(self) -> None:
         self._query_count: int = 0
@@ -46,10 +46,9 @@ class PolymarketApi:
 
                 if response.status == HTTPStatus.OK:
                     return result_json
-                else:
-                    LOGGER.warning(
-                        "Received status %d for %s, result=%s", response.status, url, result_json
-                    )
+                LOGGER.warning(
+                    "Received status %d for %s, result=%s", response.status, url, result_json
+                )
         except Exception as e:
             self._session = None
             self._query_failed += 1

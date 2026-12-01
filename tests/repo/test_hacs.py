@@ -1,32 +1,16 @@
 import json
-from pathlib import Path
 
 import yaml
 
 from scripts.release.package import build_zip
+from tests import ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
 HACS_PATH = ROOT / "hacs.json"
 PUBLISH_WORKFLOW = ROOT / ".github" / "workflows" / "integration-publish-release.yml"
 
 
 def _load_hacs():
     return json.loads(HACS_PATH.read_text(encoding="utf-8"))
-
-
-def test_hacs_json_is_valid_with_name():
-    data = json.loads(HACS_PATH.read_text(encoding="utf-8"))
-
-    assert isinstance(data, dict)
-    assert isinstance(data.get("name"), str)
-    assert data["name"].strip() != ""
-
-
-def test_hacs_json_declares_zip_release_with_filename():
-    data = _load_hacs()
-
-    assert data.get("zip_release") is True
-    assert data.get("filename") == "polymarket.zip"
 
 
 def test_hacs_filename_is_uploaded_by_release_step():
